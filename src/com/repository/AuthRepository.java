@@ -4,7 +4,6 @@ import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 import com.exception.RegistrationException;
 import com.utility.DBConnection;
-
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -24,18 +23,18 @@ public class AuthRepository {
 
             cs.execute();
 
-            String roleValue = cs.getString(3);
-            if (roleValue == null || roleValue.isBlank()) {
+            String roleStr = cs.getString(3);
+            if (roleStr == null || roleStr.isBlank()) {
                 throw new InvalidCredentialsException("Invalid credentials");
             }
 
-            return Role.valueOf(roleValue.trim().toUpperCase());
+            return Role.valueOf(roleStr.trim().toUpperCase());
 
         } catch (SQLException e) {
             throw new InvalidCredentialsException(e.getMessage());
         }
     }
-    public void signup(String username, String password, Role role) {
+    public void signUp(String username, String password, Role role) {
         String sql = "{CALL signup(?, ?, ?)}";
 
         try (Connection con = DBConnection.dbConnect();

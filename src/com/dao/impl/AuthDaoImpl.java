@@ -22,7 +22,7 @@ public class AuthDaoImpl implements AuthDao {
         return authRepository.login(username.trim(), password);
     }
     @Override
-    public void signup(String username, String password, Role role) {
+    public void signUp(String username, String password, Role role) {
         if (username == null || username.isBlank()) {
             throw new RegistrationException("Username cannot be empty");
         }
@@ -32,6 +32,7 @@ public class AuthDaoImpl implements AuthDao {
         if (role == null) {
             throw new RegistrationException("Role must be ADMIN or TECHNICIAN");
         }
-        authRepository.signup(username.trim(), password, role);
+        authRepository.signUp(username.trim(), password, role);
     }
+
 }

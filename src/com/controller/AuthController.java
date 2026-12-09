@@ -1,62 +1,74 @@
 package com.controller;
 
 import com.dao.AuthDao;
+import com.dao.impl.AuthDaoImpl;
 import com.enums.Role;
 import com.exception.InvalidCredentialsException;
 import com.exception.RegistrationException;
-
+import com.repository.AuthRepository;
 import java.util.Scanner;
 
 public class AuthController {
 
-    private final AuthDao authDao;
+    private final AuthDao authDao = new AuthDaoImpl(new AuthRepository());
+    private final Scanner sc = new Scanner(System.in);
+    private final AdminController adminController = new AdminController();
+    private final TechnicianController technicianController = new TechnicianController();
 
-    public AuthController(AuthDao authDao) {
-        this.authDao = authDao;
+    public void displayMenu() {
+        IO.println("----------LOGIN------------");
+        IO.println("1 to Login");
+        IO.println("2 to SignUp");
+        IO.println("0 to Exit");
+        IO.println("---------------------------");
     }
 
-    public Role handleLogin(Scanner scanner) {
-        System.out.print("Enter username: ");
-        String username = scanner.nextLine();
+    public void login() {
+        IO.println("Enter username:");
+        String username = sc.nextLine().trim();
 
-        System.out.print("Enter password: ");
-        String password = scanner.nextLine();
+        IO.println("Enter password:");
+        String password = sc.nextLine();
 
         try {
             Role role = authDao.login(username, password);
-            System.out.println("Login successful! Logged in as " + role);
-            return role;
+            IO.println("Welcome " + username + " (" + role + ")");
+
+            switch (role) {
+                case ADMIN -> adminController.process();
+                case TECHNICIAN -> technicianController.process(username);
+            }
         } catch (InvalidCredentialsException e) {
-            System.out.println("Login failed: " + e.getMessage());
-            return null;
+            IO.println("Login failed: " + e.getMessage());
         }
     }
-    public void handleSignup(Scanner scanner) {
-        System.out.print("Enter new username: ");
-        String username = scanner.nextLine();
+    public void signUp() {
+        IO.println("Enter new username:");
+        String username = sc.nextLine().trim();
 
-        System.out.print("Enter password (min 4 chars): ");
-        String password = scanner.nextLine();
+        IO.println("Set the password:");
+        String password = sc.nextLine();
 
-        System.out.println("Select role: 1. ADMIN | 2. TECHNICIAN");
-        System.out.print("Choice: ");
-        String roleChoice = scanner.nextLine().trim();
+        IO.println("Select role:");
+        IO.println("1 to ADMIN");
+        IO.println("2 to TECHNICIAN");
+        String roleChoice = sc.nextLine().trim();
 
         Role role;
-        if ("1".equals(roleChoice)) {
-            role = Role.ADMIN;
-        } else if ("2".equals(roleChoice)) {
-            role = Role.TECHNICIAN;
-        } else {
-            System.out.println("Signup failed: Invalid role selection.");
-            return;
+        switch (roleChoice) {
+            case "1" -> role = Role.ADMIN;
+            case "2" -> role = Role.TECHNICIAN;
+            default -> {
+                IO.println("Invalid role selection. Choose 1 for ADMIN or 2 for TECHNICIAN.");
+                return;
+            }
         }
 
         try {
-            authDao.signup(username, password, role);
-            System.out.println("Signup successful! You can now log in as " + role + ".");
+            authDao.signUp(username, password, role);
+            IO.println("SignUp successful! Account created for " + username + " as " + role + ".");
         } catch (RegistrationException e) {
-            System.out.println("Signup failed: " + e.getMessage());
+            IO.println("SignUp failed: " + e.getMessage());
         }
     }
 }
