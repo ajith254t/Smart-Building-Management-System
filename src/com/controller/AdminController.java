@@ -1,19 +1,24 @@
 package com.controller;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Scanner;
 
 import com.dao.AlertDao;
 import com.dao.EnergyDao;
 import com.dao.SensorReadingDao;
 import com.dao.WorkOrderDao;
+import com.dao.DeviceDao;
 import com.dao.impl.AlertDaoImpl;
 import com.dao.impl.WorkOrderDaoImpl;
+import com.model.Devices;
 import com.repository.AlertRepository;
+import com.repository.DeviceRepository;
 import com.repository.WorkOrderRepository;
 import com.dao.impl.SensorReadingDaoImpl;
 import com.repository.SensorReadingRepository;
 import com.dao.impl.EnergyDaoImpl;
+import com.dao.impl.DeviceDaoImpl;
 import com.repository.EnergyRepository;
 public class AdminController {
     Scanner sc = new Scanner(System.in);
@@ -21,6 +26,7 @@ public class AdminController {
     WorkOrderDao workOrderDao = new WorkOrderDaoImpl(new WorkOrderRepository());
     SensorReadingDao sensorReadingDao = new SensorReadingDaoImpl(new SensorReadingRepository());
     EnergyDao energyDao = new EnergyDaoImpl(new EnergyRepository());
+    DeviceDao deviceDao = new DeviceDaoImpl(new DeviceRepository());
     public void process() {
         while (true) {
             IO.println("----------ADMIN------------");
@@ -28,6 +34,7 @@ public class AdminController {
             IO.println("2 to Assign Work Order");
             IO.println("3 to Log Sensor Reading");
             IO.println("4 to View Building Energy");
+            IO.println("5 to View All Devices");
             IO.println("0 to Logout");
             IO.println("---------------------------");
 
@@ -43,6 +50,7 @@ public class AdminController {
                 case 2 -> assignWorkOrder();
                 case 3 -> logSensorReading();
                 case 4 ->viewBuildingEnergy();
+                case 5 -> viewAllDevices();
                 default -> IO.println("Invalid input, try again");
             }
         }
@@ -176,4 +184,27 @@ public class AdminController {
             IO.println("Error: " + e.getMessage());
         }
     }
+    public void viewAllDevices() {
+    try {
+        List<Devices> devices = deviceDao.getAllDevices();
+        IO.println("----------ALL DEVICES------------");
+        if (devices.isEmpty()) {
+            IO.println("No devices found.");
+            return;
+        }
+        for (Devices d : devices) {
+            String zoneName = (d.getZone() != null && d.getZone().getName() != null)
+                    ? d.getZone().getName()
+                    : "N/A";
+            IO.println("ID: " + d.getDeviceId()
+                    + " | Name: " + d.getName()
+                    + " | Type: " + d.getDeviceType()
+                    + " | Status: " + d.getStatus()
+                    + " | Zone ID: " + (d.getZone() != null ? d.getZone().getZoneId() : 0)
+                    + " (" + zoneName + ")");
+        }
+    } catch (RuntimeException e) {
+        IO.println("Failed to load devices: " + e.getMessage());
+    }
+}
 }
