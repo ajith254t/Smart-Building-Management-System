@@ -1,18 +1,26 @@
 package com.controller;
 
+import java.math.BigDecimal;
 import java.util.Scanner;
 
 import com.dao.AlertDao;
+import com.dao.EnergyDao;
+import com.dao.SensorReadingDao;
 import com.dao.WorkOrderDao;
 import com.dao.impl.AlertDaoImpl;
 import com.dao.impl.WorkOrderDaoImpl;
 import com.repository.AlertRepository;
 import com.repository.WorkOrderRepository;
-
+import com.dao.impl.SensorReadingDaoImpl;
+import com.repository.SensorReadingRepository;
+import com.dao.impl.EnergyDaoImpl;
+import com.repository.EnergyRepository;
 public class AdminController {
     Scanner sc = new Scanner(System.in);
     AlertDao alertDao = new AlertDaoImpl(new AlertRepository());
     WorkOrderDao workOrderDao = new WorkOrderDaoImpl(new WorkOrderRepository());
+    SensorReadingDao sensorReadingDao = new SensorReadingDaoImpl(new SensorReadingRepository());
+    EnergyDao energyDao = new EnergyDaoImpl(new EnergyRepository());
     public void process() {
         while (true) {
             IO.println("----------ADMIN------------");
@@ -27,13 +35,14 @@ public class AdminController {
             sc.nextLine();
             if (choice == 0) {
                 break;
+
             }
 
             switch (choice) {
                 case 1 -> raiseAlert();
                 case 2 -> assignWorkOrder();
-                case 3 -> IO.println("Log Sensor Reading selected");
-                case 4 -> IO.println("View Building Energy selected");
+                case 3 -> logSensorReading();
+                case 4 ->viewBuildingEnergy();
                 default -> IO.println("Invalid input, try again");
             }
         }
@@ -53,6 +62,8 @@ public class AdminController {
             IO.println("Failed to raise alert: " + e.getMessage());
         }
     }
+
+
     public void assignWorkOrder() {
         IO.println("Enter Alert ID:");
         int alertId = sc.nextInt();
@@ -70,6 +81,99 @@ public class AdminController {
             IO.println("Work order assigned for Alert ID " + alertId + " to Technician ID " + technicianId + ".");
         } catch (RuntimeException e) {
             IO.println("Failed to assign work order: " + e.getMessage());
+        }
+    }
+
+    public void logSensorReading() {
+        IO.println("Enter Device ID:");
+        int deviceId = sc.nextInt();
+        sc.nextLine();
+
+        IO.println("Enter metric value (e.g., 55.0):");
+        String metricInput = sc.nextLine().trim();
+
+        IO.println("Enter energy in kWh (e.g., 12.5):");
+        String energyInput = sc.nextLine().trim();
+
+        try {
+            BigDecimal metricType = new BigDecimal(metricInput);
+            BigDecimal energyKwh = new BigDecimal(energyInput);
+
+            boolean alertRaised = sensorReadingDao.logSensorReading(deviceId, metricType, energyKwh);
+            IO.println("Sensor reading logged for Device ID " + deviceId + ".");
+            if (alertRaised) {
+                IO.println("Threshold breached: an alert was automatically raised!");
+            }
+        } catch (NumberFormatException e) {
+            IO.println("Invalid number format. Please enter numeric values.");
+        } catch ( RuntimeException e) {
+            IO.println("Failed to log sensor reading: " + e.getMessage());
+        }
+    }
+
+    public void viewBuildingEnergy() {
+        while (true) {
+            IO.println("------ENERGY VIEW------");
+            IO.println("1 for Building Energy");
+            IO.println("2 for Zone Energy");
+            IO.println("0 to Back");
+            IO.println("-----------------------");
+
+            int scope = sc.nextInt();
+            sc.nextLine();
+            if (scope == 0) {
+                break;
+            }
+
+            switch (scope) {
+                case 1 -> buildingEnergyMenu();
+                case 2 -> zoneEnergyMenu();
+                default -> IO.println("Invalid input, try again");
+            }
+        }
+    }
+
+    private void buildingEnergyMenu() {
+        IO.println("1 for All Buildings Total");
+        IO.println("2 for Individual Building (by ID)");
+        int mode = sc.nextInt();
+        sc.nextLine();
+
+        try {
+            switch (mode) {
+                case 1 -> energyDao.viewAllBuildingsEnergy();
+                case 2 -> {
+                    IO.println("Enter Building ID:");
+                    int buildingId = sc.nextInt();
+                    sc.nextLine();
+                    energyDao.viewBuildingEnergyById(buildingId);
+                }
+                default -> IO.println("Invalid option");
+            }
+        } catch (RuntimeException e) {
+            IO.println("Error: " + e.getMessage());
+        }
+    }
+
+    private void zoneEnergyMenu() {
+        IO.println("1 for All Zones Total");
+        IO.println("2 for Individual Zone (by ID)");
+        int mode = sc.nextInt();
+        sc.nextLine();
+
+        try {
+            switch (mode) {
+                case 1 -> energyDao.viewAllZonesEnergy();
+                case 2 -> {
+                    IO.println("Enter Zone ID:");
+                    int zoneId = sc.nextInt();
+                    sc.nextLine();
+                    energyDao.viewZoneEnergyById(zoneId);
+                }
+                default -> IO.println("Invalid option");
+            }
+        } catch ( RuntimeException e) {
+            IO.println("Error: " + e.getMessage());
         }
     }
 }
