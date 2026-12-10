@@ -7,16 +7,20 @@ import java.util.Scanner;
 import com.dao.AlertDao;
 import com.dao.EnergyDao;
 import com.dao.SensorReadingDao;
+import com.dao.TechnicianDao;
 import com.dao.WorkOrderDao;
 import com.dao.DeviceDao;
 import com.dao.impl.AlertDaoImpl;
 import com.dao.impl.WorkOrderDaoImpl;
 import com.model.Devices;
+import com.model.Technicians;
 import com.repository.AlertRepository;
 import com.repository.DeviceRepository;
 import com.repository.WorkOrderRepository;
 import com.dao.impl.SensorReadingDaoImpl;
+import com.dao.impl.TechnicianDaoImpl;
 import com.repository.SensorReadingRepository;
+import com.repository.TechnicianRepository;
 import com.dao.impl.EnergyDaoImpl;
 import com.dao.impl.DeviceDaoImpl;
 import com.repository.EnergyRepository;
@@ -27,6 +31,7 @@ public class AdminController {
     SensorReadingDao sensorReadingDao = new SensorReadingDaoImpl(new SensorReadingRepository());
     EnergyDao energyDao = new EnergyDaoImpl(new EnergyRepository());
     DeviceDao deviceDao = new DeviceDaoImpl(new DeviceRepository());
+    TechnicianDao technicianDao = new TechnicianDaoImpl(new TechnicianRepository());
     public void process() {
         while (true) {
             IO.println("----------ADMIN------------");
@@ -35,6 +40,7 @@ public class AdminController {
             IO.println("3 to Log Sensor Reading");
             IO.println("4 to View Building Energy");
             IO.println("5 to View All Devices");
+            IO.println("6 to View All Technicians ");
             IO.println("0 to Logout");
             IO.println("---------------------------");
 
@@ -51,6 +57,7 @@ public class AdminController {
                 case 3 -> logSensorReading();
                 case 4 ->viewBuildingEnergy();
                 case 5 -> viewAllDevices();
+                case 6 -> viewAllTechnicians();
                 default -> IO.println("Invalid input, try again");
             }
         }
@@ -205,6 +212,27 @@ public class AdminController {
         }
     } catch (RuntimeException e) {
         IO.println("Failed to load devices: " + e.getMessage());
+    }
+}
+
+
+ public void viewAllTechnicians() {
+    try {
+        List<Technicians> technicians = technicianDao.getAllTechnicians();
+        IO.println("----------ALL TECHNICIANS------------");
+        if (technicians.isEmpty()) {
+            IO.println("No technicians found.");
+            return;
+        }
+        for (Technicians t : technicians) {
+            String availabilityLabel = t.isAvailable() ? "Available (1)" : "Busy (0)";
+            IO.println("ID: " + t.getTechnicianId()
+                    + " | Name: " + t.getName()
+                    + " | Specialty: " + t.getSpecialty()
+                    + " | Status: " + availabilityLabel);
+        }
+    } catch (RuntimeException e) {
+        IO.println("Failed to load technicians: " + e.getMessage());
     }
 }
 }
